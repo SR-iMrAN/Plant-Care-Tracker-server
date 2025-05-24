@@ -66,16 +66,36 @@ console.log(newPlant);
 })
 
 
-//users
-app.get('/users',async(req,res)=>{
+ // ========= USERS ROUTES =========
 
-  const cursor = userCollection.find();     
-const UserProfile = req.body;
-const result = await cursor.toArray();
-  res.send(result);
+   
+    app.post('/users', async (req, res) => {
+      const newUser = req.body;
 
-});
+      if (!newUser?.email) {
+        return res.status(400).send({ error: 'Email is required' });
+      }
 
+      //  check if user already exists
+      const existingUser = await userCollection.findOne({ email: newUser.email });
+      if (existingUser) {
+        return res.status(409).send({ message: 'User already exists' });
+      }
+
+      const result = await userCollection.insertOne(newUser);
+      res.send(result);
+    });
+
+    app.get('/users', async (req, res) => {
+      const result = await userCollection.find().toArray();
+      res.send(result);
+    });
+
+    app.get('/users/:email', async (req, res) => {
+      const email = req.params.email;
+      const user = await userCollection.findOne({ email });
+      res.send(user);
+    });
 
 
 
