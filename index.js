@@ -1,9 +1,9 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion , ObjectId  } = require('mongodb');
 const app = express();
-const port=process.env .PORT || 3001;
+const port=process.env .PORT || 3002;
 
 app.use(cors());
 app.use(express.json());
@@ -35,7 +35,18 @@ const result =await cursor.toArray();
 }
 );
 
-
+app.get('/plants/:id', async (req, res) => {
+  const id = req.params.id;
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).send({ error: 'Invalid plant ID' });
+  }
+  const objectId = new ObjectId(id);
+  const result = await plantCollection.findOne({ _id: objectId });
+  if (!result) {
+    return res.status(404).send({ error: 'Plant not found' });
+  }
+  res.send(result);
+});
 
 
 
