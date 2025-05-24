@@ -23,6 +23,7 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
  const plantCollection = client.db('plantDB').collection('plants');
+ const userCollection = client.db('plantDB').collection('users');
 
 app.get('/plants',async(req,res)=>{
 const cursor = plantCollection.find();
@@ -65,9 +66,15 @@ console.log(newPlant);
 })
 
 
+//users
+app.get('/users',async(req,res)=>{
 
+  const cursor = userCollection.find();     
+const UserProfile = req.body;
+const result = await cursor.toArray();
+  res.send(result);
 
-
+});
 
 
 
