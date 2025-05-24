@@ -3,7 +3,7 @@ const cors = require('cors');
 require('dotenv').config();
 const { MongoClient, ServerApiVersion , ObjectId  } = require('mongodb');
 const app = express();
-const port=process.env .PORT || 3002;
+const port=process.env .PORT || 3005;
 
 app.use(cors());
 app.use(express.json());
@@ -64,6 +64,46 @@ console.log(newPlant);
   const result = await plantCollection.insertOne(newPlant);
   res.send(result);
 })
+// Delete a plant by ID
+app.delete('/plants/:id', async (req, res) => {
+  const id = req.params.id;
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).send({ error: 'Invalid plant ID' });
+  }
+  const result = await plantCollection.deleteOne({ _id: new ObjectId(id) });
+  if (result.deletedCount === 0) {
+    return res.status(404).send({ error: 'Plant not found' });
+  }
+  res.send({ message: 'Plant deleted successfully' });
+});
+
+// Update a plant by ID
+app.put('/plants/:id', async (req, res) => {
+  const id = req.params.id;
+  const updatedPlant = req.body;
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).send({ error: 'Invalid plant ID' });
+  }
+  const result = await plantCollection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: updatedPlant }
+  );
+  if (result.matchedCount === 0) {
+    return res.status(404).send({ error: 'Plant not found' });
+  }
+  res.send({ message: 'Plant updated successfully' });
+});
+
+
+
+
+
+
+
+
+
+
+
 
 
  // ========= USERS ROUTES =========
